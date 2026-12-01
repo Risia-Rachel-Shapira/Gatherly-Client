@@ -111,10 +111,26 @@ async function loginUser(email, password) {
 }
 
 
-// קבלת האירועים שלי
-async function getMyEvents(pageNumber = 1, pageSize = 6) {
+// קבלת האירועים שלי (עם חיפוש לפי שם וסינון לפי זמן: all / upcoming / past)
+async function getMyEvents(pageNumber = 1, pageSize = 6, search = "", timeFilter = "all") {
+    const params = new URLSearchParams({
+        pageNumber: String(pageNumber),
+        pageSize: String(pageSize)
+    });
+
+    const trimmedSearch = (search || "").trim();
+
+    // שולחים רק פרמטרים שבאמת בשימוש
+    if (trimmedSearch) {
+        params.set("search", trimmedSearch);
+    }
+
+    if (timeFilter && timeFilter !== "all") {
+        params.set("timeFilter", timeFilter);
+    }
+
     return apiRequest(
-        `/Events?pageNumber=${pageNumber}&pageSize=${pageSize}`,
+        `/Events?${params.toString()}`,
         "GET",
         null,
         true

@@ -3078,3 +3078,132 @@ textarea::placeholder {
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* ==========================================================
+   מסך האירועים – חיפוש וסינון
+========================================================== */
+
+.events-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--brand-line);
+    border-radius: var(--brand-radius);
+    background: var(--brand-white);
+    box-shadow: var(--brand-shadow);
+}
+
+/* שדה החיפוש + כפתור הניקוי בתוכו */
+.events-search {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 420px;
+}
+
+.events-search input {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    padding-left: 72px; /* מקום לכפתור "ניקוי" (בצד שמאל ב-RTL) */
+    color: var(--brand-ink);
+    background: #FDFEFC;
+    border: 1px solid #DFE5DF;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color var(--brand-motion), box-shadow var(--brand-motion);
+}
+
+.events-search input:focus {
+    outline: none;
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 3px var(--brand-green-pale);
+}
+
+/* מסתירים את ה-X המובנה של הדפדפן - יש לנו כפתור "ניקוי" משלנו */
+.events-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.events-search-clear {
+    position: absolute;
+    top: 50%;
+    left: 7px;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    border: 0;
+    border-radius: var(--brand-radius-small);
+    color: var(--brand-terracotta);
+    background: var(--brand-terracotta-pale);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--brand-motion), color var(--brand-motion);
+}
+
+.events-search-clear:hover {
+    color: #fff;
+    background: var(--brand-terracotta);
+}
+
+/* לשוניות הסינון: הכל / קרובים / שעברו */
+.events-filter-tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.events-filter-tab {
+    padding: 9px 16px;
+    border: 1px solid #E2E7E1;
+    border-radius: var(--brand-radius-small);
+    color: #65756D;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--brand-motion), color var(--brand-motion),
+        border-color var(--brand-motion);
+}
+
+.events-filter-tab:hover {
+    color: var(--brand-forest);
+    background: var(--brand-green-pale);
+    border-color: #D4E1D8;
+}
+
+.events-filter-tab.active {
+    color: #fff;
+    background: var(--brand-forest);
+    border-color: var(--brand-forest);
+}
+
+/* מובייל: החיפוש ברוחב מלא והלשוניות מתחלקות שווה */
+@media (max-width: 600px) {
+    .events-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+    }
+
+    .events-search {
+        flex-basis: auto;
+        max-width: none;
+    }
+
+    .events-filter-tab {
+        flex: 1 1 0;
+        padding: 10px 8px;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .events-search input,
+    .events-search-clear,
+    .events-filter-tab {
+        transition: none;
+    }
+}

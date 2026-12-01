@@ -217,6 +217,27 @@
                 </form>
             </div>
 
+            <!-- שורת כלים: חיפוש וסינון אירועים -->
+            <div class="events-toolbar">
+                <div class="events-search">
+                    <label for="eventsSearchInput" class="visually-hidden">חיפוש אירוע לפי שם</label>
+                    <input id="eventsSearchInput" type="search" maxlength="100"
+                        placeholder="חיפוש אירוע לפי שם..." autocomplete="off">
+                    <button type="button" id="clearEventsSearch" class="events-search-clear hidden">
+                        ניקוי
+                    </button>
+                </div>
+
+                <div class="events-filter-tabs" role="tablist" aria-label="סינון אירועים לפי זמן">
+                    <button type="button" class="events-filter-tab active" role="tab"
+                        aria-selected="true" data-time-filter="all">הכל</button>
+                    <button type="button" class="events-filter-tab" role="tab"
+                        aria-selected="false" data-time-filter="upcoming">קרובים</button>
+                    <button type="button" class="events-filter-tab" role="tab"
+                        aria-selected="false" data-time-filter="past">שעברו</button>
+                </div>
+            </div>
+
             <div id="eventsList" class="events-grid"></div>
             <div id="eventsMessage"></div>
 

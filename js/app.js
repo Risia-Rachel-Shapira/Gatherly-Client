@@ -94,6 +94,18 @@ const cancelCreateEvent =
 let currentPage = 1;
 const pageSize = 6;
 
+// חיפוש וסינון ברשימת האירועים
+const eventsSearchInput = document.getElementById("eventsSearchInput");
+const clearEventsSearchButton = document.getElementById("clearEventsSearch");
+const eventsFilterTabs = document.querySelectorAll(".events-filter-tab");
+
+let currentSearch = "";
+let currentTimeFilter = "all";
+let searchDebounceTimer = null;
+
+// מזהה לבקשה האחרונה - כדי שתשובה ישנה ואיטית לא תדרוס תוצאה חדשה
+let eventsRequestId = 0;
+
 let currentEventId = null;
 let currentEventOrganizerId = null;
 
@@ -239,6 +251,9 @@ async function showEventsScreen() {
 
     currentPage = 1;
 
+    // כניסה חדשה למסך - מתחילים בלי חיפוש ובלי סינון
+    resetEventsSearchAndFilter();
+
     await loadEvents();
 
     // אם הגיעה דרך קישור הזמנה - מצטרפים עכשיו
@@ -248,11 +263,23 @@ async function showEventsScreen() {
 
 // טעינת אירועים
 async function loadEvents() {
+    const requestId = ++eventsRequestId;
+
     eventsList.innerHTML = "";
     eventsMessage.textContent = "טוען אירועים...";
 
     try {
-        const result = await getMyEvents(currentPage, pageSize);
+        const result = await getMyEvents(
+            currentPage,
+            pageSize,
+            currentSearch,
+            currentTimeFilter
+        );
+
+        // הגיעה בינתיים בקשה חדשה יותר - מתעלמים מהתשובה הזו
+        if (requestId !== eventsRequestId) {
+            return;
+        }
 
         const events = result.items || result.Items || [];
 
@@ -276,8 +303,13 @@ async function loadEvents() {
         eventsMessage.textContent = "";
 
         if (events.length === 0) {
-            eventsMessage.textContent =
-                "עדיין אין לך אירועים. אפשר ליצור אירוע חדש!";
+            const isFiltered =
+                currentSearch !== "" || currentTimeFilter !== "all";
+
+            // הודעה שונה כשאין תוצאות בגלל חיפוש/סינון, לעומת אין אירועים בכלל
+            eventsMessage.textContent = isFiltered
+                ? "לא נמצאו אירועים התואמים לחיפוש"
+                : "עדיין אין לך אירועים. אפשר ליצור אירוע חדש!";
         }
 
         events.forEach(event => {
@@ -326,6 +358,10 @@ async function loadEvents() {
             currentPage >= totalPages;
 
     } catch (error) {
+        if (requestId !== eventsRequestId) {
+            return;
+        }
+
         eventsMessage.textContent = error.message;
 
         if (error.message.includes("401")) {
@@ -333,6 +369,105 @@ async function loadEvents() {
         }
     }
 }
+
+
+// =====================================
+// חיפוש וסינון אירועים
+// =====================================
+
+// הכפתור "ניקוי" מופיע רק כשיש טקסט בשדה החיפוש
+function updateClearSearchButton() {
+    clearEventsSearchButton.classList.toggle(
+        "hidden",
+        eventsSearchInput.value === ""
+    );
+}
+
+// סימון הלשונית הפעילה
+function updateFilterTabs() {
+    eventsFilterTabs.forEach(tab => {
+        const isActive = tab.dataset.timeFilter === currentTimeFilter;
+
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+    });
+}
+
+// איפוס החיפוש והסינון (בכניסה למסך האירועים)
+function resetEventsSearchAndFilter() {
+    clearTimeout(searchDebounceTimer);
+
+    currentSearch = "";
+    currentTimeFilter = "all";
+    eventsSearchInput.value = "";
+
+    updateClearSearchButton();
+    updateFilterTabs();
+}
+
+// החלת חיפוש חדש - חוזרים לעמוד 1
+async function applyEventsSearch() {
+    const newSearch = eventsSearchInput.value.trim();
+
+    // אין שינוי אמיתי (למשל רק רווחים) - לא שולחים בקשה
+    if (newSearch === currentSearch) {
+        return;
+    }
+
+    currentSearch = newSearch;
+    currentPage = 1;
+
+    await loadEvents();
+}
+
+// חיפוש תוך כדי הקלדה, עם השהייה (debounce) של 300ms
+eventsSearchInput.addEventListener("input", () => {
+    updateClearSearchButton();
+
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(applyEventsSearch, 300);
+});
+
+// Enter - חיפוש מיידי בלי לחכות
+eventsSearchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(searchDebounceTimer);
+        applyEventsSearch();
+    }
+});
+
+// ניקוי החיפוש
+clearEventsSearchButton.addEventListener("click", async () => {
+    clearTimeout(searchDebounceTimer);
+
+    eventsSearchInput.value = "";
+    updateClearSearchButton();
+    eventsSearchInput.focus();
+
+    await applyEventsSearch();
+});
+
+// מעבר בין לשוניות הסינון (הכל / קרובים / שעברו)
+eventsFilterTabs.forEach(tab => {
+    tab.addEventListener("click", async () => {
+        const newFilter = tab.dataset.timeFilter;
+
+        if (newFilter === currentTimeFilter) {
+            return;
+        }
+
+        // אם יש חיפוש שעוד ממתין ל-debounce - מצרפים אותו לאותה בקשה
+        clearTimeout(searchDebounceTimer);
+        currentSearch = eventsSearchInput.value.trim();
+
+        currentTimeFilter = newFilter;
+        currentPage = 1;
+        updateFilterTabs();
+
+        await loadEvents();
+    });
+});
 
 
 // מעבר בין עמודים
