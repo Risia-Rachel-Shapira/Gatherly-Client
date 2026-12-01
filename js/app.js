@@ -1,4 +1,7 @@
 
+// מפתח לשמירת קוד הזמנה שהגיע בקישור, עד שהמשתמשת מתחברת
+const PENDING_INVITE_KEY = "gatherlyPendingInvite";
+
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
 
@@ -237,6 +240,9 @@ async function showEventsScreen() {
     currentPage = 1;
 
     await loadEvents();
+
+    // אם הגיעה דרך קישור הזמנה - מצטרפים עכשיו
+    await handlePendingInvitation();
 }
 
 
@@ -1650,10 +1656,17 @@ logoutButton.addEventListener("click", logout);
 // שחזור התחברות לאחר רענון
 // =====================================
 
+const hasInvitationLink = capturePendingInvitation();
+
 if (localStorage.getItem("gatherlyToken")) {
     showEventsScreen();
 } else {
     showLogin();
+
+    // הגיעה דרך קישור הזמנה אבל עדיין לא מחוברת
+    if (hasInvitationLink) {
+        showMessage("הוזמנת לאירוע! התחברי או הירשמי, וההצטרפות תתבצע אוטומטית.");
+    }
 }
 editEventButton.addEventListener("click", async () => {
     try {
@@ -1797,46 +1810,7 @@ if (createInvitationButton) {
                 throw new Error("לא התקבל קוד הזמנה מהשרת.");
             }
 
-            invitationResult.innerHTML = "";
-
-            const successMessage = document.createElement("p");
-            successMessage.textContent =
-                "קוד ההזמנה נוצר בהצלחה!";
-
-            const tokenLabel = document.createElement("p");
-            tokenLabel.textContent = "קוד ההזמנה שלך:";
-
-            const tokenValue = document.createElement("strong");
-            tokenValue.textContent = token;
-            tokenValue.className = "invitation-token";
-
-            const copyButton = document.createElement("button");
-            copyButton.type = "button";
-            copyButton.className = "secondary-button";
-            copyButton.textContent = "העתקת קוד";
-
-            copyButton.addEventListener("click", async () => {
-                try {
-                    await navigator.clipboard.writeText(token);
-                    copyButton.textContent = "הקוד הועתק!";
-                } catch (error) {
-                    invitationResult.querySelector(
-                        ".copy-message"
-                    ).textContent =
-                        "לא ניתן להעתיק אוטומטית. אפשר לסמן ולהעתיק את הקוד.";
-                }
-            });
-
-            const copyMessage = document.createElement("p");
-            copyMessage.className = "copy-message";
-
-            invitationResult.append(
-                successMessage,
-                tokenLabel,
-                tokenValue,
-                copyButton,
-                copyMessage
-            );
+            renderInvitationResult(token);
 
         } catch (error) {
             invitationResult.textContent =
@@ -1845,9 +1819,199 @@ if (createInvitationButton) {
         } finally {
             createInvitationButton.disabled = false;
             createInvitationButton.textContent =
-                "יצירת קוד הזמנה";
+                "יצירת קישור הזמנה";
         }
     });
+}
+
+
+// =====================================
+// קישור הזמנה ושיתוף
+// =====================================
+
+// בניית קישור הזמנה: כתובת האתר הנוכחית + ?invite=קוד
+function buildInvitationLink(token) {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("invite", token);
+    return url.toString();
+}
+
+// העתקה ללוח, עם עדכון טקסט הכפתור
+async function copyWithFeedback(text, button, successText, messageElement) {
+    const originalText = button.textContent;
+
+    try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = successText;
+        setTimeout(() => {
+            button.textContent = originalText;
+        }, 2000);
+    } catch (error) {
+        messageElement.textContent =
+            "לא ניתן להעתיק אוטומטית. אפשר לסמן ולהעתיק ידנית.";
+    }
+}
+
+// הצגת ההזמנה שנוצרה: קישור, שיתוף לוואטסאפ וקוד
+function renderInvitationResult(token) {
+    const link = buildInvitationLink(token);
+    const eventName =
+        document.getElementById("detailsEventName").textContent.trim();
+
+    const shareText = eventName
+        ? `הוזמנת להצטרף לאירוע "${eventName}" ב-Gatherly!\nלהצטרפות לחצו על הקישור:\n${link}`
+        : `הוזמנת להצטרף לאירוע ב-Gatherly!\nלהצטרפות לחצו על הקישור:\n${link}`;
+
+    invitationResult.innerHTML = "";
+
+    const successMessage = document.createElement("p");
+    successMessage.textContent = "ההזמנה נוצרה בהצלחה! שלחי את הקישור למשתתפים:";
+
+    // שדה הקישור (לקריאה בלבד, נבחר כולו בלחיצה)
+    const linkInput = document.createElement("input");
+    linkInput.type = "text";
+    linkInput.readOnly = true;
+    linkInput.value = link;
+    linkInput.dir = "ltr";
+    linkInput.className = "invitation-link";
+    linkInput.setAttribute("aria-label", "קישור ההזמנה");
+    linkInput.addEventListener("focus", () => linkInput.select());
+
+    const actions = document.createElement("div");
+    actions.className = "invitation-share-actions";
+
+    // שיתוף לוואטסאפ
+    const whatsappLink = document.createElement("a");
+    whatsappLink.className = "primary-button whatsapp-button";
+    whatsappLink.href =
+        `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener noreferrer";
+    whatsappLink.textContent = "שיתוף בוואטסאפ";
+
+    const copyMessage = document.createElement("p");
+    copyMessage.className = "copy-message";
+
+    // העתקת קישור
+    const copyLinkButton = document.createElement("button");
+    copyLinkButton.type = "button";
+    copyLinkButton.className = "secondary-button";
+    copyLinkButton.textContent = "העתקת קישור";
+    copyLinkButton.addEventListener("click", () =>
+        copyWithFeedback(link, copyLinkButton, "הקישור הועתק!", copyMessage)
+    );
+
+    actions.append(whatsappLink, copyLinkButton);
+
+    // שיתוף דרך תפריט השיתוף של הטלפון (אם הדפדפן תומך)
+    if (navigator.share) {
+        const shareButton = document.createElement("button");
+        shareButton.type = "button";
+        shareButton.className = "secondary-button";
+        shareButton.textContent = "שיתוף…";
+        shareButton.addEventListener("click", async () => {
+            try {
+                await navigator.share({
+                    title: "הזמנה ל-Gatherly",
+                    text: shareText
+                });
+            } catch (error) {
+                // המשתמשת סגרה את חלון השיתוף - אין צורך להציג שגיאה
+            }
+        });
+        actions.append(shareButton);
+    }
+
+    // הקוד עצמו, למי שמעדיף להקליד אותו ידנית
+    const codeLine = document.createElement("p");
+    codeLine.className = "invitation-code-line";
+    codeLine.append("או קוד הזמנה: ");
+
+    const tokenValue = document.createElement("strong");
+    tokenValue.textContent = token;
+    tokenValue.className = "invitation-token";
+
+    const copyCodeButton = document.createElement("button");
+    copyCodeButton.type = "button";
+    copyCodeButton.className = "link-button";
+    copyCodeButton.textContent = "העתקה";
+    copyCodeButton.addEventListener("click", () =>
+        copyWithFeedback(token, copyCodeButton, "הועתק!", copyMessage)
+    );
+
+    codeLine.append(tokenValue, " ", copyCodeButton);
+
+    invitationResult.append(
+        successMessage,
+        linkInput,
+        actions,
+        codeLine,
+        copyMessage
+    );
+}
+
+
+// =====================================
+// הצטרפות אוטומטית דרך קישור הזמנה
+// =====================================
+
+// קריאת קוד ההזמנה מהכתובת ושמירתו עד שהמשתמשת מחוברת
+function capturePendingInvitation() {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("invite");
+
+    if (!token) {
+        return null;
+    }
+
+    sessionStorage.setItem(PENDING_INVITE_KEY, token.trim());
+
+    // ניקוי הקוד מהכתובת, כדי שרענון לא ינסה להצטרף שוב
+    url.searchParams.delete("invite");
+    window.history.replaceState({}, "", url.toString());
+
+    return token;
+}
+
+// הצטרפות לאירוע אם יש הזמנה ממתינה (נקרא אחרי כניסה למסך האירועים)
+async function handlePendingInvitation() {
+    const token = sessionStorage.getItem(PENDING_INVITE_KEY);
+
+    if (!token) {
+        return;
+    }
+
+    sessionStorage.removeItem(PENDING_INVITE_KEY);
+
+    const messageElement = document.getElementById("joinEventMessage");
+    messageElement.textContent = "מצטרף לאירוע מתוך ההזמנה...";
+
+    try {
+        const result = await joinEventByToken(token);
+
+        const isOrganizer = result?.isOrganizer ?? result?.IsOrganizer;
+        const eventId = result?.eventId ?? result?.EventId;
+
+        const successText = isOrganizer
+            ? "את המארגנת של האירוע הזה, כך שכבר יש לך גישה אליו."
+            : "הצטרפת לאירוע בהצלחה!";
+
+        messageElement.textContent = successText;
+        showToast(successText);
+
+        await loadEvents();
+
+        // פתיחת האירוע שהצטרפו אליו
+        if (eventId) {
+            await showEventDetails(eventId);
+        }
+
+    } catch (error) {
+        messageElement.textContent =
+            `לא ניתן להצטרף לאירוע: ${error.message}`;
+    }
 }
 
 

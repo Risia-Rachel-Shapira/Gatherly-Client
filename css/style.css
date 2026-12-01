@@ -3013,3 +3013,68 @@ textarea::placeholder {
         gap: 12px;
     }
 }
+
+/* Gatherly — invitation link & share */
+.invitation-link {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 13px;
+    text-align: left;
+    background: var(--brand-green-pale);
+    cursor: text;
+}
+
+.invitation-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.invitation-share-actions .primary-button,
+.invitation-share-actions .secondary-button {
+    flex: 1 1 140px;
+    width: auto;
+    margin: 0;
+}
+
+#invitationResult > p:first-child {
+    margin-top: 16px;
+    font-weight: 700;
+    color: var(--brand-forest);
+}
+
+.whatsapp-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1FA855;
+    border-color: #1FA855;
+    text-decoration: none;
+}
+
+.whatsapp-button:hover {
+    background: #178A45;
+    border-color: #178A45;
+}
+
+.invitation-code-line {
+    margin-top: 14px;
+    font-size: 13px;
+    color: #5b6662;
+}
+
+.invitation-code-line .invitation-token {
+    font-family: monospace;
+    letter-spacing: .5px;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--brand-green);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
