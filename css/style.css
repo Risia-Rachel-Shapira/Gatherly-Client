@@ -394,6 +394,24 @@ select {
     pointer-events: none;
 }
 
+/* ----- כפתורים אחרי שדות: רווח אחיד בכל טופס באתר -----
+   :where - בלי ספציפיות, כדי שמסך מסוים (למשל שורת "הצטרפות") יוכל לשנות בקלות */
+:where(form, .auth-card) > :where(input, select, textarea, .password-wrapper, .app-dialog-row)
+    ~ :where(button, .form-actions, .app-dialog-actions) {
+    margin-top: var(--space-5);
+}
+
+/* שני כפתורים זה לצד זה (שמירה / ביטול) */
+:where(form) > button + button {
+    margin-inline-start: var(--space-3);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
 /* ----- משטח (כרטיס/פאנל) ----- */
 .auth-card {
     padding: var(--space-6);
@@ -477,6 +495,11 @@ select {
 
 .pagination .secondary-button:disabled {
     opacity: .35;
+}
+
+/* עמוד אחד בלבד (שני הכפתורים מושבתים) - אין צורך בעימוד */
+.pagination:has(> button:first-child:disabled):has(> button:last-child:disabled) {
+    display: none;
 }
 
 /* ----- הודעות טופס ----- */
@@ -707,6 +730,197 @@ select {
 
     #authSection {
         padding: var(--space-5);
+    }
+}
+
+
+/* ==========================================================
+   האירועים שלי — כותרת, הצטרפות, יצירה, חיפוש וסינון
+========================================================== */
+
+/* ----- כותרת העמוד: ברכה קטנה מעל, כותרת גדולה, כפתור בצד ----- */
+.events-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.events-greeting {
+    margin-bottom: var(--space-2);
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.events-greeting:empty {
+    display: none;
+}
+
+.events-heading h1 {
+    line-height: 1.1;
+}
+
+/* ----- הצטרפות לאירוע: קישור שקט שפותח שדה + כפתור ----- */
+.join-event {
+    margin-bottom: var(--space-6);
+}
+
+.join-event-toggle {
+    display: inline-block;
+    list-style: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--brand-forest);
+    text-decoration: underline;
+    text-decoration-color: var(--brand-champagne);
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+/* בלי משולש ברירת המחדל של details */
+.join-event-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.join-event-toggle::marker {
+    content: "";
+}
+
+.join-event-toggle:hover {
+    text-decoration-color: currentColor;
+}
+
+.join-event-details[open] .join-event-toggle {
+    color: var(--text-secondary);
+}
+
+/* רחב: שדה וכפתור באותה שורה, עם רווח */
+.join-event-form {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+    max-width: 560px;
+    margin-top: var(--space-3);
+}
+
+.join-event-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* הרווח מגיע מ-gap (גם בשורה וגם בטור) - לא מהכלל המשותף */
+.join-event-form .primary-button {
+    flex: none;
+    margin-top: 0;
+}
+
+.join-event-message {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.join-event-message:empty {
+    display: none;
+}
+
+/* ----- טופס יצירת אירוע ----- */
+#createEventFormContainer {
+    max-width: 640px;
+    margin-bottom: var(--space-6);
+}
+
+#createEventFormContainer > p {
+    margin-top: var(--space-1);
+}
+
+/* ----- חיפוש וסינון: בלי קופסה, רק שדה ולשוניות על קו hairline ----- */
+.events-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--line);
+}
+
+/* הלשוניות יושבות על הקו של הסרגל - בלי קו משלהן */
+.events-toolbar .events-filter-tabs {
+    border-bottom: 0;
+}
+
+.events-search {
+    position: relative;
+    flex: 0 1 320px;
+    padding-bottom: var(--space-3);
+}
+
+.events-search input {
+    padding-left: 64px;               /* מקום לכפתור "ניקוי" (שמאל ב-RTL) */
+}
+
+/* בלי ה-X המובנה של הדפדפן - יש כפתור "ניקוי" משלנו */
+.events-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.events-search-clear {
+    position: absolute;
+    top: calc(50% - var(--space-3) / 2);
+    left: var(--space-2);
+    transform: translateY(-50%);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.events-search-clear:hover {
+    color: var(--brand-forest);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#eventsMessage {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+#eventsMessage:empty {
+    display: none;
+}
+
+/* ----- מובייל ----- */
+@media (max-width: 640px) {
+    .events-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* הכפתור מתחת לשדה, עם רווח */
+    .join-event-form {
+        flex-direction: column;
+    }
+
+    .events-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+    }
+
+    .events-search {
+        flex-basis: auto;
+        padding-bottom: 0;
+    }
+
+    .events-search-clear {
+        top: 50%;
     }
 }
 
@@ -943,31 +1157,27 @@ select {
 }
 
 /* ----- מצב ריק ----- */
+/* מיושר לימין, לא ממורכז */
 .events-empty {
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 48px 24px;
-    text-align: center;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-6);
     background: var(--brand-white);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
 }
 
 .events-empty-title {
-    margin: 0;
-    font-family: 'Frank Ruhl Libre', serif;
-    font-size: 24px;
-    font-weight: 500;
-    color: var(--brand-forest);
+    font-size: var(--text-xl);
 }
 
 .events-empty-text {
-    max-width: 340px;
-    margin: 0 0 8px;
-    color: var(--text-secondary);
+    max-width: 40ch;
+    margin-bottom: var(--space-3);
+    color: var(--text-soft);
 }
 
 /* ----- טאבלט ----- */
@@ -1015,6 +1225,6 @@ select {
     }
 
     .events-empty {
-        padding: 36px 18px;
+        padding: var(--space-6) var(--space-5);
     }
 }

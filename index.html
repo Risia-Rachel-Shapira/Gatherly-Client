@@ -147,9 +147,9 @@
 
             <div class="events-heading">
                 <div>
-                    <p class="eyebrow">ברוכים הבאים ל-Gatherly</p>
+                    <!-- שורת ברכה קטנה מעל הכותרת (הטקסט נקבע ב-JS) -->
+                    <p id="welcomeMessage" class="events-greeting"></p>
                     <h1>האירועים שלי</h1>
-                    <p id="welcomeMessage"></p>
                 </div>
 
                 <button id="createEventButton" class="primary-button">
@@ -157,21 +157,23 @@
                 </button>
             </div>
 
-            <!-- הצטרפות לאירוע באמצעות קוד -->
-            <div class="auth-card">
-                <h2>הצטרפות לאירוע</h2>
-                <p>קיבלת קוד הזמנה? הזיני אותו כאן כדי להצטרף.</p>
+            <!-- הצטרפות לאירוע באמצעות קוד: קישור שקט שפותח שדה (details - בלי JS) -->
+            <div class="join-event">
+                <details class="join-event-details">
+                    <summary class="join-event-toggle">יש לך קוד הזמנה?</summary>
 
-                <form id="joinEventForm">
-                    <label for="invitationToken">קוד הזמנה</label>
-                    <input id="invitationToken" type="text" placeholder="הדביקי כאן את קוד ההזמנה" required>
+                    <form id="joinEventForm" class="join-event-form">
+                        <label for="invitationToken" class="visually-hidden">קוד הזמנה</label>
+                        <input id="invitationToken" type="text" placeholder="הדביקי כאן את קוד ההזמנה" required>
 
-                    <button type="submit" class="primary-button">
-                        הצטרפות לאירוע
-                    </button>
-                </form>
+                        <button type="submit" class="primary-button">
+                            הצטרפות לאירוע
+                        </button>
+                    </form>
+                </details>
 
-                <div id="joinEventMessage"></div>
+                <!-- מחוץ ל-details: הודעות מקישור הזמנה צריכות להיראות גם כשהשדה סגור -->
+                <div id="joinEventMessage" class="join-event-message" role="status"></div>
             </div>
 
             <!-- יצירת אירוע -->

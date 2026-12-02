@@ -4,72 +4,6 @@
    בסוף התהליך הקובץ יימחק.
 ========================================================== */
 
-.events-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 25px;
-}
-
-.events-heading h1 {
-    color: var(--brand-forest-dark);
-    font-size: clamp(27px, 3.4vw, 35px);
-    font-weight: 800;
-    line-height: 1.2;
-    margin: 5px 0 7px;
-}
-
-.events-heading p {
-    color: var(--brand-muted);
-}
-
-.eyebrow {
-    color: var(--brand-terracotta);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.15px;
-    margin-bottom: 15px;
-}
-
-#eventsMessage {
-    color: var(--brand-muted);
-    font-size: 14px;
-    margin-top: 20px;
-}
-
-/* Create event form */
-#createEventFormContainer {
-    max-width: 570px;
-    margin: 0 auto 26px;
-    padding: 25px;
-    border: 1px solid var(--brand-line);
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: var(--brand-shadow);
-}
-
-#createEventFormContainer h2 {
-    color: var(--brand-forest);
-    font-family: 'Rubik', sans-serif;
-    font-size: 21px;
-    font-weight: 800;
-    margin-bottom: 14px;
-}
-
-#createEventFormContainer textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-#createEventFormContainer button {
-    margin-top: 15px;
-}
-
-#createEventFormContainer .secondary-button {
-    margin-right: 8px;
-}
-
 /* Event detail masthead — a single branded surface */
 .event-top-card {
     max-width: 1080px;
@@ -402,11 +336,6 @@
 /* Responsive: preserve spacing on narrow screens */
 @media (max-width: 700px) {
 
-    .events-heading {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
     .event-top-card {
         padding: 23px;
     }
@@ -466,11 +395,6 @@
    Dedicated breathing room between independent surfaces
 ========================================================== */
 
-/* Keep the join/login panel visually separate from the event list */
-.events-section .auth-card {
-    margin-bottom: 28px;
-}
-
 /* Explicit grid gutters in both directions */
 .items-grid {
     column-gap: 22px;
@@ -478,8 +402,7 @@
 }
 
 /* A little breathing room between consecutive sections */
-.events-section > * + *,
-.event-tab-panel > * + * {
+
     margin-top: 24px;
 }
 
@@ -487,7 +410,6 @@
 .item-card,
 .budget-summary,
 .budget-section .auth-card,
-#createEventFormContainer,
 #eventMembersSection {
     position: relative;
     isolation: isolate;
@@ -503,10 +425,6 @@
 
 /* Mobile: keep separation without wasting screen space */
 @media (max-width: 700px) {
-    .events-section .auth-card {
-        margin-bottom: 22px;
-    }
-
     .items-grid,
     #eventMembersList {
         gap: 15px;
@@ -592,13 +510,6 @@
     margin: 0;
 }
 
-.form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-top: 8px;
-}
-
 #eventMembersSection {
     margin-top: 20px;
 }
@@ -618,50 +529,6 @@
     }
 }
 
-/* Gatherly — custom invitation expiration selector */
-#invitationExpiration {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    display: inline-block;
-    width: 132px;
-    min-height: 42px;
-    padding: 8px 14px 8px 36px;
-    direction: rtl;
-    text-align: right;
-    font-family: 'Heebo', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #17483D;
-    background-color: #F8FAF7;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23397A67' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: left 12px center;
-    background-size: 15px;
-    border: 1px solid #D9E4DC;
-    border-radius: 9px;
-    box-shadow: 0 2px 6px rgba(23, 72, 61, .035);
-    cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
-}
-
-#invitationExpiration:hover {
-    background-color: #FFFFFF;
-    border-color: #AFC8B9;
-}
-
-#invitationExpiration:focus {
-    outline: none;
-    border-color: #397A67;
-    box-shadow: 0 0 0 3px rgba(57, 122, 103, .11);
-}
-
-#invitationExpiration option {
-    font-family: 'Heebo', sans-serif;
-    color: #263B35;
-    background: #FFFFFF;
-    padding: 8px;
-}
 /* Gatherly — refined item-list cards and quantity controls
    Add this at the VERY END of css/style.css
 */
@@ -1243,37 +1110,6 @@
     font-weight: 800;
 }
 
-.app-dialog label {
-    margin: 0 0 6px;
-    color: var(--brand-ink);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.app-dialog input,
-.app-dialog textarea {
-    width: 100%;
-    margin-bottom: 14px;
-    padding: 10px 12px;
-    border: 1px solid #DCE5DE;
-    border-radius: 9px;
-    background: #FAFCF9;
-    color: var(--brand-ink);
-    font-size: 14px;
-    box-sizing: border-box;
-}
-
-.app-dialog textarea {
-    resize: vertical;
-}
-
-.app-dialog input:focus,
-.app-dialog textarea:focus {
-    outline: none;
-    border-color: var(--brand-green);
-    box-shadow: 0 0 0 3px rgba(57, 122, 103, .14);
-}
-
 .app-dialog-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1306,7 +1142,6 @@
 .app-dialog-actions {
     display: flex;
     gap: 10px;
-    margin-top: 6px;
 }
 
 .app-dialog-actions > button {
@@ -1568,89 +1403,4 @@
 .invitation-code-line .invitation-token {
     font-family: monospace;
     letter-spacing: .5px;
-}
-
-/* ==========================================================
-   מסך האירועים – חיפוש וסינון
-========================================================== */
-
-.events-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 14px;
-    border: 1px solid var(--brand-line);
-    border-radius: var(--brand-radius);
-    background: var(--brand-white);
-    box-shadow: var(--brand-shadow);
-}
-
-/* שדה החיפוש + כפתור הניקוי בתוכו */
-.events-search {
-    position: relative;
-    flex: 1 1 260px;
-    max-width: 420px;
-}
-
-.events-search input {
-    width: 100%;
-    min-height: 43px;
-    padding: 10px 12px;
-    padding-left: 72px; /* מקום לכפתור "ניקוי" (בצד שמאל ב-RTL) */
-    color: var(--brand-ink);
-    background: #FDFEFC;
-    border: 1px solid #DFE5DF;
-    border-radius: 8px;
-    font-size: 14px;
-    transition: border-color var(--brand-motion), box-shadow var(--brand-motion);
-}
-
-.events-search input:focus {
-    outline: none;
-    border-color: var(--brand-green);
-    box-shadow: 0 0 0 3px var(--brand-green-pale);
-}
-
-/* מסתירים את ה-X המובנה של הדפדפן - יש לנו כפתור "ניקוי" משלנו */
-.events-search input::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
-}
-
-.events-search-clear {
-    position: absolute;
-    top: 50%;
-    left: 7px;
-    transform: translateY(-50%);
-    padding: 5px 10px;
-    border: 0;
-    border-radius: var(--brand-radius-small);
-    color: var(--brand-terracotta);
-    background: var(--brand-terracotta-pale);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background var(--brand-motion), color var(--brand-motion);
-}
-
-.events-search-clear:hover {
-    color: #fff;
-    background: var(--brand-terracotta);
-}
-
-/* מובייל: החיפוש ברוחב מלא והלשוניות מתחלקות שווה */
-@media (max-width: 600px) {
-    .events-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 12px;
-    }
-
-    .events-search {
-        flex-basis: auto;
-        max-width: none;
-    }
-
 }
