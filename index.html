@@ -357,24 +357,32 @@
         <!-- מסך פרטי אירוע -->
         <section id="eventDetailsSection" class="events-section hidden">
 
-            <button id="backToEventsButton" class="secondary-button">
-                ← חזרה לאירועים שלי
+            <button id="backToEventsButton" class="back-link" type="button">
+                → חזרה לאירועים שלי
             </button>
 
             <div id="eventDetailsMessage"></div>
 
-            <!-- כותרת האירוע -->
+            <!-- כותרת האירוע: בלוק תאריך + שם ותיאור, כמו הזמנה מודפסת -->
             <div class="event-top-card">
 
-                <h1 id="detailsEventName"></h1>
-                <p id="currentEventRole" class="event-role"></p>
-                <p id="detailsEventDescription"></p>
+                <div class="event-hero-date" aria-hidden="true">
+                    <span id="detailsDateDay" class="event-hero-day"></span>
+                    <span id="detailsDateMonth" class="event-hero-month"></span>
+                    <span id="detailsDateWeekday" class="event-hero-weekday"></span>
+                </div>
+
+                <div class="event-hero-text">
+                    <p id="currentEventRole" class="event-role"></p>
+                    <h1 id="detailsEventName"></h1>
+                    <p id="detailsEventDescription"></p>
+                </div>
 
                 <div id="organizerActions" class="event-actions hidden">
                     <button id="editEventButton" class="primary-button" type="button">
                         עריכת אירוע
                     </button>
-                    <button id="deleteEventButton" class="secondary-button" type="button">
+                    <button id="deleteEventButton" class="danger-button" type="button">
                         מחיקת אירוע
                     </button>
                 </div>

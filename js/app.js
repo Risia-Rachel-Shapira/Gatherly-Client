@@ -923,8 +923,8 @@ async function showEventDetails(eventId) {
 
         if (roleElement) {
             roleElement.textContent = isOrganizer
-                ? "👑 את המארגנת של האירוע"
-                : "👤 את משתתפת באירוע";
+                ? "את המארגנת של האירוע"
+                : "את משתתפת באירוע";
         }
 
         document.getElementById("detailsEventName").textContent =
@@ -936,9 +936,17 @@ async function showEventDetails(eventId) {
         const date = event.date || event.Date;
 
         document.getElementById("detailsEventDate").textContent =
-            date
-                ? new Date(date).toLocaleString("he-IL")
-                : "לא צוין";
+            date ? formatEventDateTime(date) : "לא צוין";
+
+        // בלוק התאריך בכותרת (יום / חודש / יום בשבוע), כמו בכרטיס האירוע
+        const dateParts = getEventDateParts(date);
+
+        document.getElementById("detailsDateDay").textContent =
+            dateParts ? dateParts.day : "—";
+        document.getElementById("detailsDateMonth").textContent =
+            dateParts ? dateParts.month : "";
+        document.getElementById("detailsDateWeekday").textContent =
+            dateParts ? dateParts.weekday : "";
 
         document.getElementById("detailsEventLocation").textContent =
             event.location || event.Location || "לא צוין";
@@ -1223,6 +1231,7 @@ async function loadItems(eventId) {
 
                 const updateButton = document.createElement("button");
                 updateButton.type = "button";
+                updateButton.className = "secondary-button";
                 updateButton.textContent = "עדכון הכמות";
 
                 updateButton.addEventListener("click", async () => {
@@ -1283,6 +1292,7 @@ async function loadItems(eventId) {
 
                 const cancelButton = document.createElement("button");
                 cancelButton.type = "button";
+                cancelButton.className = "danger-button";
                 cancelButton.textContent = "ביטול התפיסה";
 
                 cancelButton.addEventListener("click", async () => {
@@ -2517,7 +2527,7 @@ async function loadEventMembers(eventId, event) {
         organizerCard.className = "item-card organizer-card";
 
         const organizerNameElement = document.createElement("h4");
-        organizerNameElement.textContent = `👑 ${organizerName}`;
+        organizerNameElement.textContent = organizerName;
 
         const organizerRole = document.createElement("p");
         organizerRole.textContent = "מנהל האירוע";

@@ -303,6 +303,58 @@ a {
     color: var(--brand-green);
 }
 
+/* קישור חזרה: טקסט שקט עם חץ, בלי מסגרת */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color var(--motion-fast);
+}
+
+.back-link:hover {
+    color: var(--brand-forest);
+}
+
+/* כפתור אייקון (עריכה / מחיקה) - פריטים וטבלת הניהול */
+.item-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: color var(--motion-fast);
+}
+
+.item-icon-button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.item-icon-edit:hover {
+    color: var(--brand-forest);
+}
+
+.item-icon-delete:hover {
+    color: var(--text-terracotta);
+}
+
 /* ----- שדות ----- */
 label {
     display: block;
@@ -1256,5 +1308,577 @@ select {
 
     .events-empty {
         padding: var(--space-6) var(--space-5);
+    }
+}
+
+
+/* ==========================================================
+   פרטי אירוע
+   כותרת כמו הזמנה מודפסת: בלוק תאריך, שם ותיאור על משטח בהיר,
+   שורת תאריך ומיקום מתחתיה, ואז משתתפים, לשוניות ותוכן.
+========================================================== */
+
+#backToEventsButton {
+    margin-bottom: var(--space-5);
+}
+
+#eventDetailsMessage:not(:empty) {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-terracotta);
+}
+
+/* ----- כותרת האירוע ----- */
+.event-top-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.event-hero-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 96px;
+    padding-inline-end: var(--space-5);
+    border-inline-end: 1px solid var(--brand-champagne);
+    text-align: center;
+}
+
+.event-hero-day {
+    font-family: var(--font-serif);
+    font-size: 60px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--brand-forest);
+}
+
+.event-hero-month {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text-champagne);
+}
+
+.event-hero-weekday {
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--text-soft);
+}
+
+.event-hero-text {
+    min-width: 0;
+}
+
+.event-role {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .12em;
+    color: var(--text-champagne);
+}
+
+#detailsEventName {
+    margin: 0;
+    font-size: var(--text-display);
+    font-weight: 500;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+#detailsEventDescription {
+    max-width: 60ch;
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* ----- שורת תאריך ומיקום: צמודה לכותרת, מופרדת בקו ----- */
+.event-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-7);
+    padding: var(--space-4) var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.event-meta-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.event-meta-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+}
+
+.event-meta-item strong {
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ----- אזור מנהלת: עריכה והזמנה ----- */
+.event-admin-area {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+}
+
+/* כשהעריכה וההזמנה מוסתרות - בלי רווח ריק */
+.event-admin-area:not(:has(> :not(.hidden))) {
+    display: none;
+}
+
+#editEventForm {
+    max-width: 640px;
+}
+
+/* הזמנה: בחירת תוקף והכפתור באותה שורה */
+#invitationSection:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 280px) auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: var(--space-3);
+}
+
+#invitationSection > :not(select, #createInvitationButton) {
+    grid-column: 1 / -1;
+}
+
+#invitationSection > #createInvitationButton {
+    margin: 0;
+}
+
+#invitationResult {
+    max-width: 640px;
+}
+
+/* תוצאת ההזמנה */
+#invitationResult:not(:empty) {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+}
+
+#invitationResult > p:first-child {
+    margin: 0 0 var(--space-3);
+    font-weight: 600;
+    color: var(--brand-forest);
+}
+
+.invitation-link {
+    font-size: var(--text-sm);
+    text-align: left;
+    background: var(--surface-muted);
+    cursor: text;
+}
+
+.invitation-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.invitation-share-actions > * {
+    text-decoration: none;
+}
+
+.invitation-code-line {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.invitation-token {
+    font-family: ui-monospace, Consolas, monospace;
+    letter-spacing: .04em;
+    color: var(--text);
+}
+
+.copy-message:not(:empty) {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--brand-forest);
+}
+
+/* ----- משתתפים: רשימה נקייה עם קווים מפרידים ----- */
+#eventMembersSection {
+    margin-top: var(--space-5);
+}
+
+#eventMembersSection > h3 {
+    margin: 0 0 var(--space-2);
+}
+
+#eventMembersMessage:not(:empty) {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+#eventMembersList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+}
+
+#eventMembersList > .item-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+#eventMembersList h4 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 600;
+}
+
+#eventMembersList p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+#eventMembersList .organizer-card > p {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text-champagne);
+}
+
+/* ----- לשוניות ולוחות ----- */
+.event-tabs {
+    margin-top: var(--space-7);
+}
+
+.event-tab-panel {
+    margin-top: var(--space-5);
+}
+
+.event-tab-panel > * + * {
+    margin-top: var(--space-5);
+}
+
+/* פרטי האירוע: שורות הגדרה */
+#eventInfoPanel .auth-card > h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xl);
+}
+
+#eventInfoPanel .auth-card > p {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+}
+
+#eventInfoPanel strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* ----- רשימת פריטים ----- */
+.items-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.items-heading h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+}
+
+#addItemFormContainer {
+    margin-top: var(--space-5);
+}
+
+#addItemForm {
+    max-width: 640px;
+}
+
+#itemsMessage:not(:empty) {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--brand-forest);
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: var(--space-5);
+}
+
+/* כרטיס פריט - באותה שפה של כרטיס האירוע (לא לחיץ, לכן בלי hover) */
+#itemsList > .item-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+}
+
+.item-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.item-card-header h3 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.item-actions {
+    display: flex;
+    flex-shrink: 0;
+    margin-top: calc(var(--space-1) * -1);
+    margin-inline-end: calc(var(--space-2) * -1);
+}
+
+.item-description {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.item-progress {
+    margin-top: var(--space-4);
+}
+
+.item-progress-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+}
+
+.item-progress-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* תגיות כטקסט שקט, מופרדות בנקודה - בלי גלולות */
+.item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.item-tag {
+    font-size: var(--text-xs);
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.item-tag + .item-tag::before {
+    content: "·";
+    margin-inline-end: var(--space-2);
+    color: var(--text-soft);
+}
+
+.item-tag-done {
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--brand-forest);
+}
+
+/* פס התקדמות דק; מתמלא מימין (תחילת השורה) */
+.item-progress-bar {
+    height: 4px;
+    margin-top: var(--space-2);
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--line);
+}
+
+.item-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--brand-green);
+    transition: width var(--motion);
+}
+
+.item-progress-bar.is-complete .item-progress-fill {
+    background: var(--brand-forest);
+}
+
+/* מי לוקח את הפריט */
+.item-claims {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+.item-claims h4 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+}
+
+.item-claims > p {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.claim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.claim-controls input {
+    flex: 0 0 76px;
+    width: 76px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.claim-controls > button {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+/* ----- טאבלט ----- */
+@media (max-width: 1024px) {
+    .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ----- טאבלט צר: הכפתורים יורדים מתחת לכותרת ----- */
+@media (max-width: 860px) {
+    .event-top-card {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-5);
+        padding: var(--space-5);
+    }
+
+    .event-actions {
+        grid-column: 1 / -1;
+    }
+
+    .event-meta-strip {
+        padding: var(--space-4) var(--space-5);
+    }
+
+    #eventMembersList {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ----- מובייל ----- */
+@media (max-width: 640px) {
+    .event-top-card {
+        gap: var(--space-4);
+    }
+
+    .event-hero-date {
+        min-width: 56px;
+        padding-inline-end: var(--space-3);
+    }
+
+    .event-hero-day {
+        font-size: 38px;
+    }
+
+    .event-hero-month,
+    .event-hero-weekday {
+        font-size: 11px;
+    }
+
+    #detailsEventDescription {
+        font-size: var(--text-base);
+    }
+
+    .event-actions > button {
+        flex: 1 1 0;
+    }
+
+    .event-meta-strip {
+        flex-direction: column;
+    }
+
+    .event-meta-item {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    #invitationSection:not(.hidden) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #invitationSection > #createInvitationButton {
+        margin-top: var(--space-3);
+    }
+
+    .invitation-share-actions > * {
+        flex: 1 1 140px;
+    }
+
+    #eventInfoPanel .auth-card > p {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+
+    .items-heading h2 {
+        font-size: var(--text-xl);
+    }
+
+    .items-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
     }
 }
