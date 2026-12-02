@@ -3207,3 +3207,210 @@ textarea::placeholder {
         transition: none;
     }
 }
+
+
+/* ==========================================================
+   כרטיסי אירוע משודרגים - "האירועים שלי"
+========================================================== */
+
+/* כרטיס בעמודה - כך שהשורה התחתונה נצמדת לתחתית וכל הכרטיסים בשורה באותו גובה */
+.event-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+    transition:
+        opacity var(--brand-motion),
+        border-color var(--brand-motion),
+        box-shadow var(--brand-motion);
+}
+
+/* הפס העליון כבר מוגדר למעלה - כאן רק הצבע לפי מצב, וה-gap מחליף את ה-margin */
+.event-card::before {
+    margin-bottom: 4px;
+}
+
+.event-card[data-status="today"]::before {
+    background: var(--brand-terracotta);
+}
+
+.event-card[data-status="soon"]::before {
+    background: var(--brand-green);
+}
+
+.event-card[data-status="past"]::before {
+    background: #C3CAC5;
+}
+
+/* אירועים שעברו - מעט דהויים, וחוזרים לרגיל ב-hover / פוקוס */
+.event-card[data-status="past"] {
+    opacity: .75;
+}
+
+.event-card[data-status="past"]:hover,
+.event-card[data-status="past"]:focus-visible {
+    opacity: 1;
+}
+
+/* מאפסים את ה-margin הכללי של p/h2 בכרטיס - הרווח מגיע מה-gap */
+.event-card > p,
+.event-card-header h2,
+.event-card-date-row p {
+    margin: 0;
+}
+
+/* ----- כותרת + תגית תפקיד ----- */
+.event-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.event-card .event-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* תגיות - מחלקות ספציפיות כדי לגבור על הכלל הכללי .event-card span */
+.event-card .event-role-tag,
+.event-card .event-status-tag {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.event-card .event-role-tag {
+    color: var(--brand-muted);
+    background: var(--brand-canvas);
+    border: 1px solid var(--brand-line);
+}
+
+.event-card .event-role-tag.is-organizer {
+    color: #8A6F3E;
+    background: var(--brand-champagne-pale);
+    border-color: #E9DDC4;
+}
+
+/* ----- תאריך + תגית מצב ----- */
+.event-card-date-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.event-card .event-card-date {
+    color: var(--brand-ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.event-card .status-today {
+    color: var(--brand-terracotta);
+    background: var(--brand-terracotta-pale);
+}
+
+.event-card .status-soon {
+    color: var(--brand-green);
+    background: var(--brand-green-pale);
+}
+
+.event-card .status-past {
+    color: var(--brand-muted);
+    background: var(--brand-canvas);
+}
+
+/* ----- שדות אופציונליים ----- */
+.event-card .event-card-location,
+.event-card .event-card-organizer,
+.event-card .event-card-description {
+    font-size: 14px;
+    color: var(--brand-muted);
+    overflow-wrap: anywhere;
+}
+
+/* תיאור - שורה אחת בלבד עם "…" */
+.event-card .event-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+}
+
+/* ----- שורה תחתונה ----- */
+.event-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;              /* נדחפת לתחתית הכרטיס */
+    padding-top: 12px;
+    border-top: 1px solid var(--brand-line);
+}
+
+.event-card .event-card-chip {
+    color: var(--brand-forest);
+    background: var(--brand-green-pale);
+    padding: 2px 9px;
+    border-radius: var(--brand-radius-small);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ----- מצב ריק ----- */
+.events-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 44px 24px;
+    text-align: center;
+    background: var(--brand-white);
+    border: 1px dashed #D6E1D9;
+    border-radius: var(--brand-radius);
+    box-shadow: var(--brand-shadow);
+}
+
+.events-empty-icon {
+    font-size: 38px;
+    line-height: 1;
+}
+
+.events-empty-title {
+    margin: 0;
+    color: var(--brand-forest);
+    font-family: 'Rubik', sans-serif;
+    font-size: 20px;
+}
+
+.events-empty-text {
+    margin: 0 0 8px;
+    color: var(--brand-muted);
+    max-width: 340px;
+}
+
+@media (max-width: 600px) {
+    .event-card {
+        padding: 18px;
+    }
+
+    .events-empty {
+        padding: 34px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event-card {
+        transition: none;
+    }
+}

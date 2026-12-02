@@ -307,45 +307,16 @@ async function loadEvents() {
                 currentSearch !== "" || currentTimeFilter !== "all";
 
             // הודעה שונה כשאין תוצאות בגלל חיפוש/סינון, לעומת אין אירועים בכלל
-            eventsMessage.textContent = isFiltered
-                ? "לא נמצאו אירועים התואמים לחיפוש"
-                : "עדיין אין לך אירועים. אפשר ליצור אירוע חדש!";
+            if (isFiltered) {
+                eventsMessage.textContent = "לא נמצאו אירועים התואמים לחיפוש";
+            } else {
+                eventsList.appendChild(createEventsEmptyState());
+            }
         }
 
+        // הסדר מגיע מהשרת: קרובים (מהקרוב לרחוק) ואחריהם שעברו (מהאחרון לישן)
         events.forEach(event => {
-            const card = document.createElement("article");
-            card.className = "event-card";
-            card.style.cursor = "pointer";
-            card.setAttribute("role", "button");
-            card.setAttribute("tabindex", "0");
-
-            const openDetails = () => {
-                const id = event.id ?? event.Id;
-                showEventDetails(id);
-            };
-
-            card.addEventListener("click", openDetails);
-
-            card.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openDetails();
-                }
-            });
-
-            const title = document.createElement("h2");
-            title.textContent =
-                event.name || event.Name || "אירוע ללא שם";
-
-            const date = document.createElement("p");
-            const eventDate = event.date || event.Date;
-
-            date.textContent = eventDate
-                ? new Date(eventDate).toLocaleDateString("he-IL")
-                : "תאריך לא צוין";
-
-            card.append(title, date);
-            eventsList.appendChild(card);
+            eventsList.appendChild(createEventCard(event));
         });
 
         document.getElementById("pageInfo").textContent =
@@ -368,6 +339,268 @@ async function loadEvents() {
             logout();
         }
     }
+}
+
+
+// =====================================
+// כרטיס אירוע ברשימת "האירועים שלי"
+// =====================================
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// כמה אירועים קדימה עדיין מציגים "עוד X ימים"
+const UPCOMING_LABEL_MAX_DAYS = 30;
+
+// חישוב מצב האירוע לפי ימים קלנדריים בשעון המקומי (לא לפי הפרש של 24 שעות)
+// מחזיר { kind, label } או null אם אין תאריך תקין
+// kind: "today" | "soon" | "future" | "past"
+function getEventTimeStatus(date) {
+    if (!date) {
+        return null;
+    }
+
+    const eventDate = new Date(date);
+
+    if (Number.isNaN(eventDate.getTime())) {
+        return null;
+    }
+
+    const now = new Date();
+
+    // חצות של יום האירוע ושל היום - כך שעה ביום לא משנה
+    const eventDay = new Date(
+        eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()
+    );
+    const today = new Date(
+        now.getFullYear(), now.getMonth(), now.getDate()
+    );
+
+    // Math.round מתקן ימים של 23/25 שעות במעבר שעון קיץ/חורף
+    const daysAway = Math.round((eventDay - today) / MS_PER_DAY);
+
+    if (daysAway < 0) {
+        return { kind: "past", label: "עבר" };
+    }
+
+    if (daysAway === 0) {
+        return { kind: "today", label: "היום!" };
+    }
+
+    if (daysAway === 1) {
+        return { kind: "soon", label: "מחר" };
+    }
+
+    if (daysAway <= UPCOMING_LABEL_MAX_DAYS) {
+        return { kind: "soon", label: `עוד ${daysAway} ימים` };
+    }
+
+    // רחוק יותר - בלי תגית
+    return { kind: "future", label: "" };
+}
+
+const eventDateTimeFormatter = new Intl.DateTimeFormat("he-IL", {
+    weekday: "long",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+});
+
+// תאריך מלא, למשל: "יום רביעי, 9.12.2026 · 19:00"
+function formatEventDateTime(date) {
+    const eventDate = new Date(date);
+
+    if (!date || Number.isNaN(eventDate.getTime())) {
+        return "תאריך לא צוין";
+    }
+
+    // formatToParts - כדי לקבל תבנית קבועה, בלי תלות בסימני הפיסוק של הדפדפן
+    const parts = {};
+
+    eventDateTimeFormatter.formatToParts(eventDate).forEach(part => {
+        parts[part.type] = part.value;
+    });
+
+    return `${parts.weekday}, ${parts.day}.${parts.month}.${parts.year}` +
+        ` · ${parts.hour}:${parts.minute}`;
+}
+
+// יצירת אלמנט עם מחלקה וטקסט (תמיד textContent - בלי innerHTML)
+function createTextElement(tagName, className, text) {
+    const element = document.createElement(tagName);
+    element.className = className;
+    element.textContent = text;
+    return element;
+}
+
+// בניית כרטיס אירוע אחד
+function createEventCard(event) {
+    const name = event.name || event.Name || "אירוע ללא שם";
+    const eventDate = event.date || event.Date;
+    const location = event.location || event.Location;
+    const description = event.description || event.Description;
+    const organizerName = event.organizerName || event.OrganizerName;
+    const budget = event.budget ?? event.Budget;
+    const managementType = Number(
+        event.managementType ?? event.ManagementType
+    );
+
+    const timeStatus = getEventTimeStatus(eventDate);
+
+    const card = document.createElement("article");
+    card.className = "event-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+
+    // צבע הפס העליון והדהייה נקבעים ב-CSS לפי data-status
+    if (timeStatus) {
+        card.dataset.status = timeStatus.kind;
+    }
+
+    // ----- פתיחת פרטי האירוע (עכבר ומקלדת) -----
+    const openDetails = () => {
+        const id = event.id ?? event.Id;
+        showEventDetails(id);
+    };
+
+    card.addEventListener("click", openDetails);
+
+    card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDetails();
+        }
+    });
+
+    // ----- כותרת + תגית תפקיד -----
+    const header = document.createElement("div");
+    header.className = "event-card-header";
+
+    header.appendChild(createTextElement("h2", "event-card-title", name));
+
+    // תפקיד מוצג רק אם יש מזהה משתמשת ומזהה מארגנת
+    const currentUserId = getCurrentUserId();
+    const organizerId = Number(event.organizerId ?? event.OrganizerId);
+    const canDetectRole =
+        Number.isFinite(currentUserId) && Number.isFinite(organizerId);
+    const isOrganizer = canDetectRole && currentUserId === organizerId;
+
+    if (canDetectRole) {
+        const roleTag = createTextElement(
+            "span",
+            "event-role-tag",
+            isOrganizer ? "מארגנת" : "משתתפת"
+        );
+        roleTag.classList.toggle("is-organizer", isOrganizer);
+        header.appendChild(roleTag);
+    }
+
+    card.appendChild(header);
+
+    // ----- תאריך + תגית מצב -----
+    const dateRow = document.createElement("div");
+    dateRow.className = "event-card-date-row";
+
+    dateRow.appendChild(createTextElement(
+        "p", "event-card-date", formatEventDateTime(eventDate)
+    ));
+
+    if (timeStatus && timeStatus.label) {
+        dateRow.appendChild(createTextElement(
+            "span",
+            `event-status-tag status-${timeStatus.kind}`,
+            timeStatus.label
+        ));
+    }
+
+    card.appendChild(dateRow);
+
+    // ----- שדות אופציונליים: נוספים רק אם קיימים -----
+    if (location) {
+        card.appendChild(createTextElement(
+            "p", "event-card-location", `📍 ${location}`
+        ));
+    }
+
+    if (!isOrganizer && organizerName) {
+        card.appendChild(createTextElement(
+            "p", "event-card-organizer", `מארגנת: ${organizerName}`
+        ));
+    }
+
+    if (description) {
+        card.appendChild(createTextElement(
+            "p", "event-card-description", description
+        ));
+    }
+
+    // ----- שורה תחתונה: סוג ניהול ותקציב -----
+    const footerItems = [];
+
+    if (managementType === 0 || managementType === 2) {
+        footerItems.push("📋 פריטים");
+    }
+
+    if (managementType === 1 || managementType === 2) {
+        footerItems.push("💰 תקציב");
+    }
+
+    if (budget != null && budget !== "" && !Number.isNaN(Number(budget))) {
+        footerItems.push(
+            `תקציב: ${Number(budget).toLocaleString("he-IL")} ₪`
+        );
+    }
+
+    if (footerItems.length > 0) {
+        const footer = document.createElement("div");
+        footer.className = "event-card-footer";
+
+        footerItems.forEach(text => {
+            footer.appendChild(
+                createTextElement("span", "event-card-chip", text)
+            );
+        });
+
+        card.appendChild(footer);
+    }
+
+    return card;
+}
+
+// מצב ריק - כשאין למשתמשת אירועים בכלל (לא בגלל חיפוש או סינון)
+function createEventsEmptyState() {
+    const emptyState = document.createElement("div");
+    emptyState.className = "events-empty";
+
+    emptyState.append(
+        createTextElement("div", "events-empty-icon", "🎉"),
+        createTextElement("h2", "events-empty-title", "עדיין אין לך אירועים"),
+        createTextElement(
+            "p",
+            "events-empty-text",
+            "צרי אירוע חדש, הזמיני את החברים ותתחילו לתכנן יחד."
+        )
+    );
+
+    const createButton = createTextElement(
+        "button", "primary-button", "צרי את האירוע הראשון שלך"
+    );
+    createButton.type = "button";
+
+    // אותה פעולה בדיוק כמו כפתור "+ אירוע חדש"
+    createButton.addEventListener("click", () => {
+        createEventButton.click();
+        createEventFormContainer.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    emptyState.appendChild(createButton);
+
+    return emptyState;
 }
 
 
