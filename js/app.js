@@ -119,7 +119,10 @@ let currentEventOrganizerId = null;
 
 function showMessage(text, isError = false) {
     message.textContent = text;
-    message.style.color = isError ? "#d93025" : "#23864b";
+
+    // הצבע נקבע ב-CSS לפי המחלקה
+    message.classList.toggle("is-error", isError);
+    message.classList.toggle("is-success", !isError);
 }
 
 
