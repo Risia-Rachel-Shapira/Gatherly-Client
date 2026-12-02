@@ -18,6 +18,9 @@ const eventsMessage = document.getElementById("eventsMessage");
 
 const logoutButton = document.getElementById("logoutButton");
 
+// מוגדר כאן (ולא ליד מסך הניהול) כי showEventsScreen משתמש בו כבר בטעינת הדף
+const adminUsersButton = document.getElementById("adminUsersButton");
+
 const eventDetailsMessage =
     document.getElementById("eventDetailsMessage");
 // משתתפי האירוע
@@ -2624,7 +2627,6 @@ document.querySelectorAll("[data-password-toggle]").forEach((button) => {
 // ניהול משתמשים (Admin בלבד)
 // =====================================
 
-const adminUsersButton = document.getElementById("adminUsersButton");
 const adminUsersSection = document.getElementById("adminUsersSection");
 const adminUsersMessage = document.getElementById("adminUsersMessage");
 const adminUsersTableBody = document.getElementById("adminUsersTableBody");
