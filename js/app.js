@@ -379,11 +379,11 @@ function getEventTimeStatus(date) {
     const daysAway = Math.round((eventDay - today) / MS_PER_DAY);
 
     if (daysAway < 0) {
-        return { kind: "past", label: "עבר" };
+        return { kind: "past", label: "התקיים" };
     }
 
     if (daysAway === 0) {
-        return { kind: "today", label: "היום!" };
+        return { kind: "today", label: "היום" };
     }
 
     if (daysAway === 1) {
@@ -391,7 +391,7 @@ function getEventTimeStatus(date) {
     }
 
     if (daysAway <= UPCOMING_LABEL_MAX_DAYS) {
-        return { kind: "soon", label: `עוד ${daysAway} ימים` };
+        return { kind: "soon", label: `בעוד ${daysAway} ימים` };
     }
 
     // רחוק יותר - בלי תגית
@@ -427,6 +427,38 @@ function formatEventDateTime(date) {
         ` · ${parts.hour}:${parts.minute}`;
 }
 
+const eventCalendarFormatter = new Intl.DateTimeFormat("he-IL", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+});
+
+// חלקי התאריך לבלוק "דף לוח השנה" בכרטיס: 9 / דצמבר / יום רביעי / 19:00
+// מחזיר null אם אין תאריך תקין
+function getEventDateParts(date) {
+    const eventDate = new Date(date);
+
+    if (!date || Number.isNaN(eventDate.getTime())) {
+        return null;
+    }
+
+    const parts = {};
+
+    eventCalendarFormatter.formatToParts(eventDate).forEach(part => {
+        parts[part.type] = part.value;
+    });
+
+    return {
+        day: parts.day,
+        month: parts.month,
+        weekday: parts.weekday,
+        time: `${parts.hour}:${parts.minute}`
+    };
+}
+
 // יצירת אלמנט עם מחלקה וטקסט (תמיד textContent - בלי innerHTML)
 function createTextElement(tagName, className, text) {
     const element = document.createElement(tagName);
@@ -443,21 +475,39 @@ function createEventCard(event) {
     const description = event.description || event.Description;
     const organizerName = event.organizerName || event.OrganizerName;
     const budget = event.budget ?? event.Budget;
-    const managementType = Number(
-        event.managementType ?? event.ManagementType
-    );
 
     const timeStatus = getEventTimeStatus(eventDate);
+    const dateParts = getEventDateParts(eventDate);
+
+    // תפקיד מזוהה רק אם יש מזהה משתמשת ומזהה מארגנת
+    const currentUserId = getCurrentUserId();
+    const organizerId = Number(event.organizerId ?? event.OrganizerId);
+    const canDetectRole =
+        Number.isFinite(currentUserId) && Number.isFinite(organizerId);
+    const isOrganizer = canDetectRole && currentUserId === organizerId;
 
     const card = document.createElement("article");
     card.className = "event-card";
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
 
-    // צבע הפס העליון והדהייה נקבעים ב-CSS לפי data-status
+    // צבעי בלוק התאריך והגוונים המושתקים נקבעים ב-CSS לפי data-status
     if (timeStatus) {
         card.dataset.status = timeStatus.kind;
     }
+
+    // לקוראי מסך: שם, תאריך מלא ומצב (התוכן הפנימי לא מוקרא בנפרד)
+    const ariaParts = [name, formatEventDateTime(eventDate)];
+
+    if (timeStatus && timeStatus.label) {
+        ariaParts.push(timeStatus.label);
+    }
+
+    if (isOrganizer) {
+        ariaParts.push("את המארגנת");
+    }
+
+    card.setAttribute("aria-label", ariaParts.join(", "));
 
     // ----- פתיחת פרטי האירוע (עכבר ומקלדת) -----
     const openDetails = () => {
@@ -474,97 +524,95 @@ function createEventCard(event) {
         }
     });
 
-    // ----- כותרת + תגית תפקיד -----
-    const header = document.createElement("div");
-    header.className = "event-card-header";
+    // ----- בלוק תאריך בסגנון דף לוח שנה (בצד ימין ב-RTL) -----
+    const dateBlock = document.createElement("div");
+    dateBlock.className = "event-card-date";
+    dateBlock.setAttribute("aria-hidden", "true");
 
-    header.appendChild(createTextElement("h2", "event-card-title", name));
-
-    // תפקיד מוצג רק אם יש מזהה משתמשת ומזהה מארגנת
-    const currentUserId = getCurrentUserId();
-    const organizerId = Number(event.organizerId ?? event.OrganizerId);
-    const canDetectRole =
-        Number.isFinite(currentUserId) && Number.isFinite(organizerId);
-    const isOrganizer = canDetectRole && currentUserId === organizerId;
-
-    if (canDetectRole) {
-        const roleTag = createTextElement(
-            "span",
-            "event-role-tag",
-            isOrganizer ? "מארגנת" : "משתתפת"
+    if (dateParts) {
+        dateBlock.append(
+            createTextElement("span", "event-card-day", dateParts.day),
+            createTextElement("span", "event-card-month", dateParts.month),
+            createTextElement("span", "event-card-weekday", dateParts.weekday)
         );
-        roleTag.classList.toggle("is-organizer", isOrganizer);
-        header.appendChild(roleTag);
+    } else {
+        dateBlock.appendChild(
+            createTextElement("span", "event-card-day", "—")
+        );
     }
 
-    card.appendChild(header);
+    // ----- התוכן -----
+    const body = document.createElement("div");
+    body.className = "event-card-body";
 
-    // ----- תאריך + תגית מצב -----
-    const dateRow = document.createElement("div");
-    dateRow.className = "event-card-date-row";
-
-    dateRow.appendChild(createTextElement(
-        "p", "event-card-date", formatEventDateTime(eventDate)
-    ));
-
-    if (timeStatus && timeStatus.label) {
-        dateRow.appendChild(createTextElement(
-            "span",
-            `event-status-tag status-${timeStatus.kind}`,
-            timeStatus.label
-        ));
+    // "מארגנת" - רק לאירועים שהמשתמשת מארגנת, בפינה העליונה
+    if (isOrganizer) {
+        body.appendChild(
+            createTextElement("span", "event-card-role", "מארגנת")
+        );
     }
 
-    card.appendChild(dateRow);
+    body.appendChild(createTextElement("h2", "event-card-title", name));
 
-    // ----- שדות אופציונליים: נוספים רק אם קיימים -----
+    // שורה משנית: "19:00 · בני ברק" (כל חלק רק אם קיים)
+    const metaParts = [];
+
+    if (dateParts) {
+        metaParts.push(dateParts.time);
+    }
+
     if (location) {
-        card.appendChild(createTextElement(
-            "p", "event-card-location", `📍 ${location}`
+        metaParts.push(location);
+    }
+
+    if (metaParts.length > 0) {
+        body.appendChild(createTextElement(
+            "p", "event-card-meta", metaParts.join(" · ")
         ));
     }
 
-    if (!isOrganizer && organizerName) {
-        card.appendChild(createTextElement(
-            "p", "event-card-organizer", `מארגנת: ${organizerName}`
+    // משתתפת - מי הזמינה אותה
+    if (canDetectRole && !isOrganizer && organizerName) {
+        body.appendChild(createTextElement(
+            "p", "event-card-invited", `בהזמנת ${organizerName}`
         ));
     }
 
     if (description) {
-        card.appendChild(createTextElement(
+        body.appendChild(createTextElement(
             "p", "event-card-description", description
         ));
     }
 
-    // ----- שורה תחתונה: סוג ניהול ותקציב -----
-    const footerItems = [];
+    // ----- תחתית: מצב כטקסט צבעוני + תקציב -----
+    const hasStatusText = Boolean(timeStatus && timeStatus.label);
+    const hasBudget =
+        budget != null && budget !== "" && !Number.isNaN(Number(budget));
 
-    if (managementType === 0 || managementType === 2) {
-        footerItems.push("📋 פריטים");
-    }
-
-    if (managementType === 1 || managementType === 2) {
-        footerItems.push("💰 תקציב");
-    }
-
-    if (budget != null && budget !== "" && !Number.isNaN(Number(budget))) {
-        footerItems.push(
-            `תקציב: ${Number(budget).toLocaleString("he-IL")} ₪`
-        );
-    }
-
-    if (footerItems.length > 0) {
+    if (hasStatusText || hasBudget) {
         const footer = document.createElement("div");
         footer.className = "event-card-footer";
 
-        footerItems.forEach(text => {
-            footer.appendChild(
-                createTextElement("span", "event-card-chip", text)
-            );
-        });
+        if (hasStatusText) {
+            footer.appendChild(createTextElement(
+                "span",
+                `event-card-status status-${timeStatus.kind}`,
+                timeStatus.label
+            ));
+        }
 
-        card.appendChild(footer);
+        if (hasBudget) {
+            footer.appendChild(createTextElement(
+                "span",
+                "event-card-budget",
+                `תקציב ${Number(budget).toLocaleString("he-IL")} ₪`
+            ));
+        }
+
+        body.appendChild(footer);
     }
+
+    card.append(dateBlock, body);
 
     return card;
 }
@@ -575,7 +623,6 @@ function createEventsEmptyState() {
     emptyState.className = "events-empty";
 
     emptyState.append(
-        createTextElement("div", "events-empty-icon", "🎉"),
         createTextElement("h2", "events-empty-title", "עדיין אין לך אירועים"),
         createTextElement(
             "p",
