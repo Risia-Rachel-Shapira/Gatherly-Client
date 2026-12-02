@@ -566,6 +566,151 @@ select {
    5. מסכים
 ========================================================== */
 
+
+/* ==========================================================
+   התחברות והרשמה
+   רחב: פתיח + רשימת יתרונות בצד ימין, טופס בצד שמאל
+   צר:  פתיח → טופס → יתרונות
+========================================================== */
+
+.auth-layout {
+    width: min(100%, var(--content-max));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    grid-template-areas:
+        "head     card"
+        "features card";
+    align-items: start;
+    column-gap: var(--space-8);
+    row-gap: var(--space-7);
+    padding-top: var(--space-6);
+    animation: fade-in var(--motion) both;
+}
+
+/* ----- פתיח ----- */
+.auth-intro-head {
+    grid-area: head;
+    max-width: 30rem;
+}
+
+/* קו שמפניה קצר מעל הכותרת, כמו בהזמנה מודפסת */
+.auth-intro-head::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 1px;
+    margin-bottom: var(--space-5);
+    background: var(--brand-champagne);
+}
+
+.intro-title {
+    font-size: var(--text-display);
+    line-height: 1.12;
+}
+
+.intro-lead {
+    max-width: 34ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    color: var(--text-secondary);
+}
+
+/* ----- יתרונות: רשימה עריכתית ממוספרת 01–04, בלי אייקונים ----- */
+.intro-features {
+    grid-area: features;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    max-width: 36rem;
+    counter-reset: feature;
+}
+
+.intro-feature {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    align-content: start;
+    padding: var(--space-4) 0 var(--space-5);
+    border-top: 1px solid var(--line-strong);
+    counter-increment: feature;
+}
+
+.intro-feature::before {
+    content: counter(feature, decimal-leading-zero);
+    grid-row: span 2;
+    padding-top: 3px;
+    font-family: var(--font-serif);
+    font-size: var(--text-sm);
+    color: var(--text-champagne);
+    font-variant-numeric: tabular-nums;
+}
+
+.intro-feature h2 {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+}
+
+.intro-feature p {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ----- כרטיס הטופס ----- */
+#authSection {
+    grid-area: card;
+}
+
+#authSection .auth-tabs {
+    margin-bottom: var(--space-6);
+}
+
+#authSection form h1 {
+    font-size: var(--text-2xl);
+}
+
+#authSection form > p {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-soft);
+}
+
+#authSection form .primary-button {
+    width: 100%;
+    margin-top: var(--space-5);
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ----- טאבלט ומובייל: טור אחד, מיושר לימין ----- */
+@media (max-width: 900px) {
+    .auth-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "card"
+            "features";
+        row-gap: var(--space-6);
+        max-width: 34rem;
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .intro-features {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #authSection {
+        padding: var(--space-5);
+    }
+}
+
+
 /* ==========================================================
    האירועים שלי — כרטיסי אירוע
    סגנון שקט ואלגנטי: בלוק תאריך כדף לוח שנה + תוכן
