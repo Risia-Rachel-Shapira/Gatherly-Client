@@ -601,13 +601,13 @@ select {
     box-shadow: 0 1px 2px rgba(28, 54, 45, .03);
     cursor: pointer;
     transition:
-        transform var(--motion),
         box-shadow var(--motion),
         border-color var(--motion);
 }
 
+/* ב-hover הכרטיס לא זז (בלי transform): הזזה גרמה לריצוד בקצה התחתון -
+   הכרטיס עלה, יצא מתחת לעכבר, ירד חזרה - והלחיצה נחתה על הרשת שמאחוריו */
 .event-card:hover {
-    transform: translateY(-2px);
     border-color: var(--brand-champagne);
     box-shadow: var(--shadow-hover);
 }
@@ -871,15 +871,5 @@ select {
 
     .events-empty {
         padding: 36px 18px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .event-card {
-        transition: none;
-    }
-
-    .event-card:hover {
-        transform: none;
     }
 }
