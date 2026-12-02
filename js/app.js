@@ -1500,8 +1500,47 @@ function getCurrentUserId() {
 }
 
 
+const moneyFormatter = new Intl.NumberFormat("he-IL", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+// סכום כסף לתצוגה, למשל "1,500.00 ₪"
 function formatMoney(amount) {
-    return `${Number(amount || 0).toFixed(2)} ₪`;
+    return `${moneyFormatter.format(Number(amount || 0))} ₪`;
+}
+
+// טבלת כסף (הוצאות / הפקדות): כותרות עמודה + גוף.
+// כותרת עמודת הפעולות מוסתרת ויזואלית (נשארת לקוראי מסך).
+function createMoneyTable(mainHeader) {
+    const table = document.createElement("table");
+    table.className = "money-table";
+
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+
+    headRow.append(
+        createTextElement("th", "", mainHeader),
+        createTextElement("th", "money-col-amount", "סכום")
+    );
+
+    const actionsHeader = document.createElement("th");
+    actionsHeader.className = "money-col-actions";
+    actionsHeader.appendChild(
+        createTextElement("span", "visually-hidden", "פעולות")
+    );
+    headRow.appendChild(actionsHeader);
+
+    headRow.querySelectorAll("th").forEach(th => {
+        th.scope = "col";
+    });
+
+    head.appendChild(headRow);
+
+    const body = document.createElement("tbody");
+    table.append(head, body);
+
+    return { table, body };
 }
 
 
@@ -1556,14 +1595,22 @@ async function loadBudget(eventId, event) {
             );
 
         // יתרת הקופה = הפקדות פחות הוצאות
-        cashBalance.textContent =
-            formatMoney(contributionsTotal - expensesTotal);
+        const balance = contributionsTotal - expensesTotal;
+
+        cashBalance.textContent = formatMoney(balance);
+        cashBalance.classList.toggle("is-negative", balance < 0);
 
         // מספר משתתפים פעילים
-        activeMembersCount.textContent =
+        const membersCount = Number(
             share.activeMembersCount ??
             share.ActiveMembersCount ??
-            0;
+            0
+        );
+
+        activeMembersCount.textContent =
+            membersCount === 1
+                ? "מחולק בין משתתף פעיל אחד"
+                : `מחולק בין ${membersCount} משתתפים פעילים`;
 
         // חלק שווה בהוצאות לכל משתתף
         const participantShare =
@@ -1641,7 +1688,10 @@ async function loadExpenseItems(eventId) {
 function renderExpenses(expenses) {
     expensesList.innerHTML = "";
 
+    if (expenses.length === 0) return;
+
     const currentUserId = getCurrentUserId();
+    const { table, body } = createMoneyTable("הוצאה");
 
     expenses.forEach(expense => {
         const id = expense.id ?? expense.Id;
@@ -1649,40 +1699,46 @@ function renderExpenses(expenses) {
         const paidByUserId =
             Number(expense.paidByUserId ?? expense.PaidByUserId);
 
-        const card = document.createElement("div");
-        card.className = "item-card";
+        const row = document.createElement("tr");
 
-        const description = document.createElement("h4");
-        description.textContent =
+        const descriptionText =
             expense.description ?? expense.Description ?? "הוצאה";
 
-        const amount = document.createElement("p");
-        amount.textContent =
-            `סכום: ${formatMoney(expense.amount ?? expense.Amount)}`;
-
-        const payer = document.createElement("p");
-        payer.textContent =
-            `שולם על ידי: ${expense.paidByUserName ??
+        const payerName =
+            expense.paidByUserName ??
             expense.PaidByUserName ??
-            "משתתף"
-            }`;
+            "משתתף";
 
-        const date = document.createElement("p");
         const createdAt = expense.createdAt ?? expense.CreatedAt;
 
-        date.textContent = createdAt
-            ? `תאריך: ${new Date(createdAt).toLocaleDateString("he-IL")}`
-            : "";
+        // תא ראשי: התיאור, ומתחתיו מי שילם ומתי
+        const details = createdAt
+            ? `${payerName} · ${new Date(createdAt).toLocaleDateString("he-IL")}`
+            : payerName;
 
-        card.append(description, amount, payer, date);
+        const mainCell = document.createElement("td");
+        mainCell.append(
+            createTextElement("span", "money-title", descriptionText),
+            createTextElement("span", "money-sub", details)
+        );
+
+        const amountCell = createTextElement(
+            "td",
+            "money-amount",
+            formatMoney(expense.amount ?? expense.Amount)
+        );
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "money-actions";
+
+        row.append(mainCell, amountCell, actionsCell);
 
         // רק מי שיצר את ההוצאה יכול למחוק אותה
         if (paidByUserId === currentUserId) {
-            const deleteButton = document.createElement("button");
-
-            deleteButton.type = "button";
-            deleteButton.className = "secondary-button";
-            deleteButton.textContent = "מחיקת הוצאה";
+            const deleteButton = createItemIconButton(
+                "delete",
+                `מחיקת ההוצאה ${descriptionText}`
+            );
 
             deleteButton.addEventListener("click", async () => {
                 const confirmed = await showConfirmDialog({
@@ -1710,11 +1766,13 @@ function renderExpenses(expenses) {
                 }
             });
 
-            card.appendChild(deleteButton);
+            actionsCell.appendChild(deleteButton);
         }
 
-        expensesList.appendChild(card);
+        body.appendChild(row);
     });
+
+    expensesList.appendChild(table);
 }
 
 
@@ -1725,7 +1783,10 @@ function renderExpenses(expenses) {
 function renderContributions(contributions) {
     contributionsList.innerHTML = "";
 
+    if (contributions.length === 0) return;
+
     const currentUserId = getCurrentUserId();
+    const { table, body } = createMoneyTable("משתתף");
 
     contributions.forEach(contribution => {
         const id = contribution.id ?? contribution.Id;
@@ -1733,22 +1794,28 @@ function renderContributions(contributions) {
         const userId =
             Number(contribution.userId ?? contribution.UserId);
 
-        const card = document.createElement("div");
-        card.className = "item-card";
+        const row = document.createElement("tr");
 
-        const name = document.createElement("h4");
-        name.textContent =
+        const userName =
             contribution.userName ??
             contribution.UserName ??
             "משתתף";
 
-        const amount = document.createElement("p");
-        amount.textContent =
-            `הפקדה: ${formatMoney(
-                contribution.amount ?? contribution.Amount
-            )}`;
+        const nameCell = document.createElement("td");
+        nameCell.appendChild(
+            createTextElement("span", "money-title", userName)
+        );
 
-        card.append(name, amount);
+        const amountCell = createTextElement(
+            "td",
+            "money-amount",
+            formatMoney(contribution.amount ?? contribution.Amount)
+        );
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "money-actions";
+
+        row.append(nameCell, amountCell, actionsCell);
 
         // כל משתמש יכול לערוך ולמחוק רק את ההפקדות שלו
         if (userId === currentUserId) {
@@ -1761,6 +1828,8 @@ function renderContributions(contributions) {
             input.value = String(
                 contribution.amount ?? contribution.Amount
             );
+            input.className = "money-input";
+            input.setAttribute("aria-label", `סכום ההפקדה של ${userName}`);
 
             const updateButton = document.createElement("button");
 
@@ -1800,11 +1869,10 @@ function renderContributions(contributions) {
                 }
             });
 
-            const deleteButton = document.createElement("button");
-
-            deleteButton.type = "button";
-            deleteButton.className = "secondary-button";
-            deleteButton.textContent = "מחיקת הפקדה";
+            const deleteButton = createItemIconButton(
+                "delete",
+                `מחיקת ההפקדה של ${userName}`
+            );
 
             deleteButton.addEventListener("click", async () => {
                 const confirmed = await showConfirmDialog({
@@ -1832,11 +1900,16 @@ function renderContributions(contributions) {
                 }
             });
 
-            card.append(input, updateButton, deleteButton);
+            // ההפקדה שלי: הסכום הופך לשדה עריכה
+            amountCell.textContent = "";
+            amountCell.appendChild(input);
+            actionsCell.append(updateButton, deleteButton);
         }
 
-        contributionsList.appendChild(card);
+        body.appendChild(row);
     });
+
+    contributionsList.appendChild(table);
 }
 
 

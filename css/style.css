@@ -1882,3 +1882,262 @@ select {
         gap: var(--space-4);
     }
 }
+
+
+/* ==========================================================
+   ניהול כספי
+   ארבעה מספרים כשורה עריכתית (מספר גדול, תווית קטנה, קווים אנכיים),
+   ומתחת טפסים וטבלאות נקיות של הוצאות והפקדות.
+========================================================== */
+
+.budget-section {
+    display: grid;
+    gap: var(--space-5);
+}
+
+/* ----- סיכום ----- */
+.budget-summary {
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+}
+
+.budget-summary h2 {
+    margin: 0 0 var(--space-5);
+    font-size: var(--text-xl);
+}
+
+.budget-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* המספר מעל, התווית מתחת (בקוד התווית קודמת - נשאר כך לקוראי מסך) */
+.budget-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-width: 0;
+    padding-inline: var(--space-5);
+    border-inline-end: 1px solid var(--line);
+}
+
+.budget-stat:first-child {
+    padding-inline-start: 0;
+}
+
+.budget-stat:last-child {
+    padding-inline-end: 0;
+    border-inline-end: 0;
+}
+
+.budget-stat strong {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--brand-forest);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+}
+
+.budget-stat strong.is-negative {
+    color: var(--text-terracotta);
+}
+
+.budget-stat span {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* חלק לכל משתתף: שורה שקטה מתחת לקו */
+.budget-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+.budget-share span {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.budget-share strong {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--brand-forest);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.budget-share small {
+    font-size: var(--text-xs);
+    color: var(--text-soft);
+}
+
+/* ----- שתי עמודות: הוצאות | הפקדות ----- */
+.budget-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.budget-column {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.budget-column .auth-card > h3 {
+    margin: 0 0 var(--space-2);
+}
+
+#expensesMessage:not(:empty),
+#contributionsMessage:not(:empty) {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ----- טבלאות כסף ----- */
+.money-table {
+    width: 100%;
+    margin-top: var(--space-3);
+    border-collapse: collapse;
+}
+
+.money-table th {
+    padding: 0 0 var(--space-2);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-align: start;
+    color: var(--text-soft);
+}
+
+.money-table td {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.money-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.money-table .money-col-amount,
+.money-amount {
+    padding-inline-start: var(--space-4);
+    text-align: end;
+    white-space: nowrap;
+}
+
+.money-amount {
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.money-title {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.money-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.money-col-actions,
+.money-actions {
+    width: 1%;
+    padding-inline-start: var(--space-3);
+    white-space: nowrap;
+}
+
+.money-actions {
+    text-align: end;
+}
+
+.money-actions > * {
+    vertical-align: middle;
+}
+
+.money-actions > .secondary-button {
+    padding: 6px var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.money-actions > * + * {
+    margin-inline-start: var(--space-1);
+}
+
+/* שדה עריכת ההפקדה שלי, בתוך עמודת הסכום */
+.money-table input.money-input {
+    display: inline-block;
+    width: 112px;
+    padding: 6px 10px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ----- טאבלט ----- */
+@media (max-width: 860px) {
+    .budget-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ----- מובייל: 2x2, קווים בין העמודות ובין השורות ----- */
+@media (max-width: 640px) {
+    .budget-summary {
+        padding: var(--space-5);
+    }
+
+    .budget-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--space-4);
+    }
+
+    .budget-stat,
+    .budget-stat:first-child,
+    .budget-stat:last-child {
+        padding-inline: var(--space-4);
+        border-inline-end: 1px solid var(--line);
+    }
+
+    .budget-stat:nth-child(odd) {
+        padding-inline-start: 0;
+    }
+
+    .budget-stat:nth-child(even) {
+        padding-inline-end: 0;
+        border-inline-end: 0;
+    }
+
+    .budget-stat:nth-child(n + 3) {
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--line);
+    }
+
+    .budget-stat strong {
+        font-size: 24px;
+    }
+
+    .money-table input.money-input {
+        width: 76px;
+    }
+}
