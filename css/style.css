@@ -594,6 +594,179 @@ select {
 }
 
 
+/* ----- חלונות (dialog): עריכת פריט, אישור ושגיאה ----- */
+.app-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(calc(100% - var(--space-6)), 480px);
+    height: fit-content;
+    max-height: calc(100dvh - var(--space-6));
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-overlay);
+}
+
+.app-dialog-small {
+    width: min(calc(100% - var(--space-6)), 400px);
+}
+
+.app-dialog::backdrop {
+    background: rgba(16, 40, 33, .32);
+}
+
+.app-dialog[open] {
+    animation: dialog-in var(--motion) both;
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.app-dialog-body {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+}
+
+.app-dialog h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xl);
+    font-weight: 500;
+}
+
+/* אייקון קו קטן מעל הכותרת - בלי עיגול צבעוני */
+.app-dialog-icon {
+    display: inline-flex;
+    margin-bottom: var(--space-3);
+    color: var(--text-champagne);
+}
+
+.app-dialog-icon:empty {
+    display: none;
+}
+
+.app-dialog-icon.is-error {
+    color: var(--text-terracotta);
+}
+
+.app-dialog-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.app-dialog-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.app-dialog-text:empty {
+    display: none;
+}
+
+.app-dialog-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.app-dialog-message {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-terracotta);
+}
+
+.app-dialog-message:empty {
+    display: none;
+}
+
+.app-dialog-actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+.app-dialog-actions > button {
+    flex: 1 1 0;
+    margin: 0;
+}
+
+/* ----- הודעת הצלחה קצרה (toast) ----- */
+.toast-container {
+    position: fixed;
+    z-index: 1000;
+    bottom: var(--space-5);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    max-width: calc(100% - var(--space-6));
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-sm);
+    background: var(--brand-forest);
+    color: var(--brand-white);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity var(--motion), transform var(--motion);
+}
+
+/* סימן וי דק בשמפניה */
+.toast::before {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8AC78' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (max-width: 480px) {
+    .app-dialog-body {
+        padding: var(--space-5);
+    }
+
+    .app-dialog-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+
+
 /* ==========================================================
    4. כותרת עליונה
 ========================================================== */
@@ -2139,5 +2312,141 @@ select {
 
     .money-table input.money-input {
         width: 76px;
+    }
+}
+
+
+/* ==========================================================
+   ניהול המערכת
+   שני מספרים כשורה עריכתית, לשוניות קו תחתון,
+   טבלאות נקיות עם שורות hairline וכותרות עמודה קטנות.
+========================================================== */
+
+#backFromAdminButton {
+    margin-bottom: var(--space-5);
+}
+
+#adminUsersSection > h1 {
+    margin: 0;
+    font-size: var(--text-3xl);
+    font-weight: 500;
+}
+
+/* ----- מספרי סיכום ----- */
+.admin-stats {
+    display: flex;
+    flex-wrap: wrap;
+    margin: var(--space-5) 0 var(--space-7);
+}
+
+.admin-stat-card {
+    padding-inline: var(--space-6);
+    border-inline-end: 1px solid var(--line-strong);
+}
+
+.admin-stat-card:first-child {
+    padding-inline-start: 0;
+}
+
+.admin-stat-card:last-child {
+    border-inline-end: 0;
+}
+
+.admin-stat-value {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--brand-forest);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.admin-stat-label {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ----- הודעות ----- */
+#adminUsersMessage:not(:empty),
+.admin-message:not(:empty) {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ----- טבלאות ----- */
+.admin-table-wrapper {
+    margin-top: var(--space-5);
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.admin-table th,
+.admin-table td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-table th {
+    padding-top: var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    border-bottom-color: var(--line-strong);
+}
+
+.admin-table td {
+    color: var(--text);
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tbody tr {
+    transition: background-color var(--motion-fast);
+}
+
+.admin-table tbody tr:hover {
+    background: var(--surface-muted);
+}
+
+.admin-table .admin-actions-col {
+    width: 1%;
+    padding-block: var(--space-1);
+    text-align: end;
+}
+
+/* העימוד מתחת לטבלה */
+#adminUsersSection .pagination {
+    margin-top: var(--space-4);
+}
+
+@media (max-width: 640px) {
+    .admin-stats {
+        margin-bottom: var(--space-6);
+    }
+
+    .admin-stat-card {
+        padding-inline: var(--space-5);
+    }
+
+    .admin-stat-value {
+        font-size: 32px;
     }
 }
