@@ -79,11 +79,11 @@
                 <p>התחברי לחשבון שלך כדי להמשיך</p>
 
                 <label for="loginEmail">כתובת אימייל</label>
-                <input id="loginEmail" type="email" required>
+                <input id="loginEmail" type="email" autocomplete="email" required>
 
                 <label for="loginPassword">סיסמה</label>
                 <div class="password-wrapper">
-                    <input id="loginPassword" type="password" required>
+                    <input id="loginPassword" type="password" autocomplete="current-password" required>
                     <button type="button" class="toggle-password"
                         data-password-toggle="loginPassword"
                         aria-label="הצגת סיסמה" aria-pressed="false">
@@ -106,20 +106,15 @@
                 <p>צרי חשבון והתחילי לתכנן ביחד</p>
 
                 <label for="registerName">שם מלא</label>
-                <input id="registerName" type="text" required>
+                <input id="registerName" type="text" autocomplete="name" required>
 
                 <label for="registerEmail">כתובת אימייל</label>
-                <input id="registerEmail" type="email" required>
+                <input id="registerEmail" type="email" autocomplete="email" required>
 
                 <label for="registerPassword">סיסמה</label>
                 <div class="password-wrapper">
-                   <input
-    id="registerPassword"
-    type="password"
-    minlength="12"
-    maxlength="64"
-    required
->
+                    <input id="registerPassword" type="password" autocomplete="new-password"
+                        minlength="12" maxlength="64" required>
                     <button type="button" class="toggle-password"
                         data-password-toggle="registerPassword"
                         aria-label="הצגת סיסמה" aria-pressed="false">

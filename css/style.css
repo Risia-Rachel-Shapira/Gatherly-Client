@@ -331,6 +331,29 @@ textarea {
     resize: vertical;
 }
 
+/* מילוי אוטומטי: Chrome צובע את השדה בתכלת ולא מאפשר לשנות את הרקע,
+   לכן "צובעים" אותו מבפנים בצל לבן ומחזירים את צבע הטקסט
+   (כללים נפרדים: דפדפן שלא מכיר אחד מהסלקטורים מוותר על כל הכלל) */
+input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px var(--surface) inset;
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+}
+
+input:autofill {
+    box-shadow: 0 0 0 100px var(--surface) inset;
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+}
+
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 100px var(--surface) inset, 0 0 0 3px rgba(57, 122, 103, .16);
+}
+
+input:autofill:focus {
+    box-shadow: 0 0 0 100px var(--surface) inset, 0 0 0 3px rgba(57, 122, 103, .16);
+}
+
 input::placeholder,
 textarea::placeholder {
     color: var(--text-placeholder);
@@ -601,10 +624,15 @@ select {
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    /* השורה השלישית (1fr) סופגת את הפרש הגובה בין טופס ההתחברות להרשמה,
+       כך שהפתיח והיתרונות נשארים צמודים לראש ולא זזים במעבר בין הלשוניות */
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
         "head     card"
-        "features card";
+        "features card"
+        ".        card";
     align-items: start;
+    align-content: start;
     column-gap: var(--space-8);
     row-gap: var(--space-7);
     padding-top: var(--space-6);
@@ -687,6 +715,7 @@ select {
 
 #authSection .auth-tabs {
     margin-bottom: var(--space-6);
+    border-bottom-color: var(--line-strong);
 }
 
 #authSection form h1 {
@@ -713,6 +742,7 @@ select {
 @media (max-width: 900px) {
     .auth-layout {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
         grid-template-areas:
             "head"
             "card"
